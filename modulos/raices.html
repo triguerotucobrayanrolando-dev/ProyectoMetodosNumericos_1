@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Módulo 2 — Vaciado crítico de reservas</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --azul: #16324f;
+      --azul-oscuro: #0f2338;
+      --celeste: #0ea5e9;
+      --verde: #22c55e;
+      --naranja: #f59e0b;
+      --rojo: #ef4444;
+      --morado: #8b5cf6;
+      --fondo: #eef4ff;
+      --texto: #1f2937;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(14, 165, 233, 0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.18), transparent 28%),
+        var(--fondo);
+      color: var(--texto);
+    }
+
+    .bg-crisis {
+      background: linear-gradient(90deg, var(--azul-oscuro), var(--azul), #1d4ed8);
+    }
+
+    .module-header {
+      background: linear-gradient(135deg, #ffffff, #e0f2fe);
+      border-bottom: 1px solid #dbeafe;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #16324f, #1d4ed8);
+      color: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      right: -70px;
+      top: -70px;
+    }
+
+    .hero-card h1,
+    .hero-card p {
+      position: relative;
+      z-index: 2;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 20px;
+      border: 1px solid #dbeafe;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn-crisis {
+      background: linear-gradient(90deg, var(--azul), #2563eb);
+      color: white;
+      font-weight: 700;
+      border: none;
+    }
+
+    .btn-crisis:hover {
+      background: linear-gradient(90deg, var(--azul-oscuro), #1d4ed8);
+      color: white;
+    }
+
+    .result-box {
+      background: #f8fafc;
+      border: 2px dashed #93c5fd;
+      border-radius: 16px;
+      padding: 18px;
+      min-height: 90px;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 340px;
+    }
+
+    .footer-modern {
+      background: #0f172a;
+      color: #e5e7eb;
+      margin-top: 40px;
+    }
+
+    .small-muted {
+      color: #64748b;
+      font-size: 0.92rem;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, #eff6ff, #ffffff);
+      border: 2px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+
+    .guide-card {
+      border-radius: 18px;
+      padding: 18px;
+      height: 100%;
+      color: white;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+    }
+
+    .guide-card .icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+      background: rgba(255, 255, 255, 0.22);
+      margin-bottom: 12px;
+    }
+
+    .guide-1 {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    }
+
+    .guide-2 {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+    }
+
+    .guide-3 {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+    }
+
+    .guide-4 {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    }
+
+    .step-box {
+      background: white;
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid #dbeafe;
+      height: 100%;
+    }
+
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 800;
+      background: #2563eb;
+      margin-bottom: 10px;
+    }
+
+    .mapa-visual {
+      background: linear-gradient(135deg, #ffffff, #f0f9ff);
+      border-radius: 20px;
+      border: 1px solid #bfdbfe;
+      padding: 18px;
+    }
+
+    .svg-zone {
+      filter: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.15));
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .dot-entry {
+      background: #22c55e;
+    }
+
+    .dot-consumption {
+      background: #ef4444;
+    }
+
+    .dot-critical {
+      background: #f59e0b;
+    }
+
+    .accordion-button {
+      font-weight: 700;
+    }
+
+    .accordion-button:not(.collapsed) {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .alert-guide {
+      background: linear-gradient(135deg, #fff7ed, #fffbeb);
+      border: 1px solid #fed7aa;
+      border-left: 6px solid var(--naranja);
+      border-radius: 18px;
+    }
+
+    .mini-help {
+      background: #f1f5f9;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.92rem;
+    }
+
+    .metric-card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #dbeafe;
+      padding: 14px;
+      height: 100%;
+    }
+
+    .metric-card strong {
+      color: #1d4ed8;
+    }
+
+    .badge-soft-blue {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .badge-soft-orange {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .badge-soft-red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-soft-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-crisis sticky-top shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="../index.html">CrisisNum</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="sistemas.html">Sistemas</a></li>
+        <li class="nav-item"><a class="nav-link active" href="raices.html">Raíces</a></li>
+        <li class="nav-item"><a class="nav-link" href="interpolacion.html">Interpolación</a></li>
+        <li class="nav-item"><a class="nav-link" href="integracion.html">Integración</a></li>
+        <li class="nav-item"><a class="nav-link" href="edo.html">EDO</a></li>
+        <li class="nav-item"><a class="nav-link" href="rumores.html">Rumores</a></li>
+        <li class="nav-item"><a class="nav-link" href="difusion.html">Difusión social</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<header class="module-header py-4">
+  <div class="container">
+    <a href="../index.html" class="small text-decoration-none">← Volver al inicio</a>
+
+    <div class="hero-card mt-3">
+      <h1 class="fw-bold">Módulo 2 — Vaciado crítico de reservas</h1>
+      <p class="lead mb-0">
+        Simula cómo disminuye la reserva de carburantes cuando el consumo supera al reabastecimiento.
+        Compara Euler, Heun y Runge-Kutta de cuarto orden para estimar cuándo se alcanza un nivel crítico.
+      </p>
+    </div>
+  </div>
+</header>
+
+<main class="container my-4">
+
+  <section class="mb-4">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <div class="guide-card guide-1">
+          <div class="icon">🛢️</div>
+          <h2 class="h6 fw-bold">Reserva</h2>
+          <p class="mb-0 small">
+            Representa el carburante disponible en la planta.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="guide-card guide-2">
+          <div class="icon">➕</div>
+          <h2 class="h6 fw-bold">Entrada</h2>
+          <p class="mb-0 small">
+            Es el reabastecimiento diario que llega a la planta.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="guide-card guide-3">
+          <div class="icon">➖</div>
+          <h2 class="h6 fw-bold">Consumo</h2>
+          <p class="mb-0 small">
+            Puede aumentar por demanda, bloqueo o pánico.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="guide-card guide-4">
+          <div class="icon">📉</div>
+          <h2 class="h6 fw-bold">Nivel crítico</h2>
+          <p class="mb-0 small">
+            Marca el punto donde la reserva ya no es segura.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel p-4 mb-4">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <h2 class="h4 fw-bold">Guía visual del modelo</h2>
+
+        <p class="small-muted">
+          La reserva aumenta con la entrada de combustible y disminuye con el consumo.
+          Si el consumo es mayor que la entrada, la reserva cae hasta llegar al nivel crítico.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 small">
+          <span><span class="legend-dot dot-entry"></span>Entrada</span>
+          <span><span class="legend-dot dot-consumption"></span>Consumo</span>
+          <span><span class="legend-dot dot-critical"></span>Nivel crítico</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="mapa-visual">
+          <svg viewBox="0 0 650 270" width="100%" height="270" role="img" aria-label="Tanque de reserva de carburantes">
+            <defs>
+              <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#22c55e"></path>
+              </marker>
+
+              <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#ef4444"></path>
+              </marker>
+            </defs>
+
+            <rect x="230" y="55" width="190" height="165" rx="22" fill="#e0f2fe" stroke="#2563eb" stroke-width="5" class="svg-zone"></rect>
+            <rect x="245" y="115" width="160" height="90" rx="14" fill="#0ea5e9"></rect>
+            <line x1="235" y1="160" x2="415" y2="160" stroke="#f59e0b" stroke-width="5" stroke-dasharray="10 6"></line>
+            <text x="325" y="153" text-anchor="middle" fill="#92400e" font-size="14" font-weight="800">Nivel crítico</text>
+
+            <text x="325" y="92" text-anchor="middle" fill="#1e3a8a" font-size="18" font-weight="800">Reserva R(t)</text>
+
+            <line x1="80" y1="95" x2="220" y2="95" stroke="#22c55e" stroke-width="7" marker-end="url(#arrowGreen)"></line>
+            <text x="145" y="75" text-anchor="middle" fill="#166534" font-size="16" font-weight="800">Entrada</text>
+
+            <line x1="430" y1="178" x2="570" y2="178" stroke="#ef4444" stroke-width="7" marker-end="url(#arrowRed)"></line>
+            <text x="500" y="160" text-anchor="middle" fill="#991b1b" font-size="16" font-weight="800">Consumo</text>
+
+            <rect x="250" y="225" width="150" height="28" rx="10" fill="#1d4ed8"></rect>
+            <text x="325" y="245" text-anchor="middle" fill="white" font-size="14" font-weight="800">R'(t)=entrada-consumo</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="alert alert-guide shadow-sm mb-4">
+    <h2 class="h5 fw-bold">Guía rápida para usar la simulación</h2>
+
+    <div class="row g-3 mt-1">
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">1</div>
+          <h3 class="h6 fw-bold">Define la reserva</h3>
+          <p class="small mb-0">Ingresa la reserva inicial y el nivel crítico.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">2</div>
+          <h3 class="h6 fw-bold">Configura la crisis</h3>
+          <p class="small mb-0">Ajusta consumo, entrada, bloqueo y pánico.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">3</div>
+          <h3 class="h6 fw-bold">Elige método</h3>
+          <p class="small mb-0">Usa Euler, Heun, RK4 o compara los tres.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">4</div>
+          <h3 class="h6 fw-bold">Analiza</h3>
+          <p class="small mb-0">El sistema responde las preguntas del enunciado.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <section class="col-lg-5">
+      <div class="panel p-4">
+
+        <h2 class="h4 fw-bold">🧮 Datos de la simulación</h2>
+
+        <p class="small-muted">
+          El modelo usado es una ecuación diferencial ordinaria:
+        </p>
+
+        <div class="formula-box mb-3">
+          R'(t) = entrada - consumo
+        </div>
+
+        <div class="mini-help mb-3">
+          <strong>Consejo:</strong> primero presiona <strong>Cargar ejemplo</strong>, luego calcula.
+          Después cambia el consumo, el bloqueo o el método.
+        </div>
+
+        <div class="mb-3">
+          <label for="method" class="form-label fw-semibold">Método numérico</label>
+          <select id="method" class="form-select">
+            <option value="compare" selected>Comparar Euler, Heun y RK4</option>
+            <option value="euler">Euler</option>
+            <option value="heun">Heun</option>
+            <option value="rk4">Runge-Kutta de cuarto orden, RK4</option>
+          </select>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label for="reserveInitial" class="form-label fw-semibold">Reserva inicial R(0)</label>
+            <input id="reserveInitial" type="number" class="form-control" value="12000" min="1" step="any">
+          </div>
+
+          <div class="col-sm-6">
+            <label for="criticalLevel" class="form-label fw-semibold">Nivel crítico</label>
+            <input id="criticalLevel" type="number" class="form-control" value="3000" min="0" step="any">
+          </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-sm-6">
+            <label for="inputDaily" class="form-label fw-semibold">Entrada diaria</label>
+            <input id="inputDaily" type="number" class="form-control" value="700" min="0" step="any">
+          </div>
+
+          <div class="col-sm-6">
+            <label for="consumptionDaily" class="form-label fw-semibold">Consumo diario</label>
+            <input id="consumptionDaily" type="number" class="form-control" value="1050" min="0" step="any">
+          </div>
+        </div>
+
+        <hr>
+
+        <h2 class="h5 fw-bold mt-3">🚨 Escenario de crisis</h2>
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label for="demandIncrease" class="form-label fw-semibold">Aumento de consumo (%)</label>
+            <input id="demandIncrease" type="number" class="form-control" value="20" min="0" max="300" step="any">
+          </div>
+
+          <div class="col-sm-6">
+            <label for="supplyReduction" class="form-label fw-semibold">Reducción de abastecimiento (%)</label>
+            <input id="supplyReduction" type="number" class="form-control" value="15" min="0" max="100" step="any">
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <label for="panicIncrease" class="form-label fw-semibold">Crecimiento por pánico (% por día)</label>
+          <input id="panicIncrease" type="number" class="form-control" value="2" min="0" max="100" step="any">
+          <div class="form-text">
+            Representa que el consumo aumenta con los días por demanda, bloqueo o pánico.
+          </div>
+        </div>
+
+        <hr>
+
+        <h2 class="h5 fw-bold">⚙️ Configuración numérica</h2>
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label for="stepSize" class="form-label fw-semibold">Paso h en días</label>
+            <input id="stepSize" type="number" class="form-control" value="1" min="0.01" step="0.01">
+          </div>
+
+          <div class="col-sm-6">
+            <label for="daysMax" class="form-label fw-semibold">Días máximos</label>
+            <input id="daysMax" type="number" class="form-control" value="30" min="1" step="1">
+          </div>
+        </div>
+
+        <button id="loadExample" class="btn btn-outline-primary w-100 mt-3" type="button">
+          Cargar ejemplo
+        </button>
+
+        <button id="solveBtn" class="btn btn-crisis w-100 mt-2" type="button">
+          Calcular reserva
+        </button>
+
+        <div id="message" class="mt-3"></div>
+
+      </div>
+    </section>
+
+    <section class="col-lg-7">
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">✅ Resultado aproximado</h2>
+
+        <div id="result" class="result-box">
+          Ingresa los datos y ejecuta la simulación para estimar cuándo la reserva llega al nivel crítico.
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">❓ Preguntas que responde la simulación</h2>
+
+        <p class="small-muted">
+          Esta sección responde directamente lo que pide el enunciado del escenario B.
+        </p>
+
+        <div class="accordion" id="questionsAccordion">
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#q1">
+                ¿En cuántos días la reserva llega a un nivel crítico?
+              </button>
+            </h2>
+            <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerCriticalDays">
+                Ejecuta la simulación para ver el tiempo estimado.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">
+                ¿Qué pasa si aumenta el consumo diario?
+              </button>
+            </h2>
+            <div id="q2" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerConsumption">
+                Se comparará la simulación con y sin aumento de consumo.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">
+                ¿Qué pasa si se reduce el abastecimiento?
+              </button>
+            </h2>
+            <div id="q3" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerSupply">
+                Se comparará la simulación con y sin reducción de entrada.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">
+                ¿Qué método da una aproximación más estable?
+              </button>
+            </h2>
+            <div id="q4" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerStableMethod">
+                Se compararán Euler, Heun y RK4.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q5">
+                ¿Cuál es la diferencia entre Euler, Heun y RK4?
+              </button>
+            </h2>
+            <div id="q5" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerDifference">
+                Ejecuta la simulación para ver la comparación explicada.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">📊 Gráfico de la reserva</h2>
+        <p class="small-muted">
+          La línea muestra cómo cambia la reserva con el tiempo. La línea crítica indica el nivel mínimo seguro.
+        </p>
+
+        <div class="chart-box">
+          <canvas id="rootChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">📋 Iteraciones</h2>
+
+        <p class="small-muted">
+          Cada fila representa una aproximación de la reserva para un día o paso de tiempo.
+        </p>
+
+        <div class="table-responsive">
+          <table class="table table-sm table-striped table-bordered align-middle" id="iterTable"></table>
+        </div>
+      </div>
+
+      <div class="panel p-4">
+        <h2 class="h4 fw-bold">⚙️ Algoritmo e interpretación</h2>
+        <div id="algorithmText">
+          Selecciona un método y calcula para ver la explicación.
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+</main>
+
+<footer class="footer-modern py-4 text-center">
+  <div class="container">
+    <strong>CrisisNum</strong> — Explorador interactivo de métodos numéricos
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/raices.js"></script>
+
+</body>
+</html>

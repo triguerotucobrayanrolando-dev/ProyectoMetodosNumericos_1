@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Módulo 6 — Rumores y pánico de compra</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --azul: #16324f;
+      --azul-oscuro: #0f2338;
+      --celeste: #0ea5e9;
+      --verde: #22c55e;
+      --naranja: #f59e0b;
+      --rojo: #ef4444;
+      --morado: #8b5cf6;
+      --fondo: #eef4ff;
+      --texto: #1f2937;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(14, 165, 233, 0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.18), transparent 28%),
+        var(--fondo);
+      color: var(--texto);
+    }
+
+    .bg-crisis {
+      background: linear-gradient(90deg, var(--azul-oscuro), var(--azul), #1d4ed8);
+    }
+
+    .module-header {
+      background: linear-gradient(135deg, #ffffff, #e0f2fe);
+      border-bottom: 1px solid #dbeafe;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #16324f, #1d4ed8);
+      color: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      right: -70px;
+      top: -70px;
+    }
+
+    .hero-card h1,
+    .hero-card p {
+      position: relative;
+      z-index: 2;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 20px;
+      border: 1px solid #dbeafe;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn-crisis {
+      background: linear-gradient(90deg, var(--azul), #2563eb);
+      color: white;
+      font-weight: 700;
+      border: none;
+    }
+
+    .btn-crisis:hover {
+      background: linear-gradient(90deg, var(--azul-oscuro), #1d4ed8);
+      color: white;
+    }
+
+    .result-box {
+      background: #f8fafc;
+      border: 2px dashed #93c5fd;
+      border-radius: 16px;
+      padding: 18px;
+      min-height: 90px;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 340px;
+    }
+
+    .footer-modern {
+      background: #0f172a;
+      color: #e5e7eb;
+      margin-top: 40px;
+    }
+
+    .small-muted {
+      color: #64748b;
+      font-size: 0.92rem;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, #eff6ff, #ffffff);
+      border: 2px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+
+    .guide-card {
+      border-radius: 18px;
+      padding: 18px;
+      height: 100%;
+      color: white;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+    }
+
+    .guide-card .icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+      background: rgba(255, 255, 255, 0.22);
+      margin-bottom: 12px;
+    }
+
+    .guide-1 {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    }
+
+    .guide-2 {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+    }
+
+    .guide-3 {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+    }
+
+    .guide-4 {
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+    }
+
+    .step-box {
+      background: white;
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid #dbeafe;
+      height: 100%;
+    }
+
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 800;
+      background: #2563eb;
+      margin-bottom: 10px;
+    }
+
+    .mapa-visual {
+      background: linear-gradient(135deg, #ffffff, #f0f9ff);
+      border-radius: 20px;
+      border: 1px solid #bfdbfe;
+      padding: 18px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .dot-normal {
+      background: #2563eb;
+    }
+
+    .dot-rumor {
+      background: #f59e0b;
+    }
+
+    .dot-panic {
+      background: #ef4444;
+    }
+
+    .accordion-button {
+      font-weight: 700;
+    }
+
+    .accordion-button:not(.collapsed) {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .alert-guide {
+      background: linear-gradient(135deg, #fff7ed, #fffbeb);
+      border: 1px solid #fed7aa;
+      border-left: 6px solid var(--naranja);
+      border-radius: 18px;
+    }
+
+    .mini-help {
+      background: #f1f5f9;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.92rem;
+    }
+
+    .metric-card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #dbeafe;
+      padding: 14px;
+      height: 100%;
+    }
+
+    .badge-soft-blue {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .badge-soft-orange {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .badge-soft-red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-soft-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .matrix-wrapper {
+      overflow-x: auto;
+    }
+
+    .matrix-table input {
+      min-width: 78px;
+      text-align: center;
+    }
+
+    .zone-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #075985;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-crisis sticky-top shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="../index.html">CrisisNum</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="sistemas.html">Sistemas</a></li>
+        <li class="nav-item"><a class="nav-link" href="raices.html">Raíces</a></li>
+        <li class="nav-item"><a class="nav-link" href="interpolacion.html">Interpolación</a></li>
+        <li class="nav-item"><a class="nav-link" href="integracion.html">Integración</a></li>
+        <li class="nav-item"><a class="nav-link" href="edo.html">EDO</a></li>
+        <li class="nav-item"><a class="nav-link active" href="rumores.html">Rumores</a></li>
+        <li class="nav-item"><a class="nav-link" href="difusion.html">Difusión social</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<header class="module-header py-4">
+  <div class="container">
+    <a href="../index.html" class="small text-decoration-none">← Volver al inicio</a>
+
+    <div class="hero-card mt-3">
+      <h1 class="fw-bold">Módulo 6 — Rumores de desabastecimiento y pánico de compra</h1>
+      <p class="lead mb-0">
+        Simula cómo un rumor puede aumentar la demanda, provocar compras impulsivas,
+        reducir rutas disponibles y volver vulnerable una red de distribución.
+      </p>
+    </div>
+  </div>
+</header>
+
+<main class="container my-4">
+
+  <section class="mb-4">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <div class="guide-card guide-1">
+          <div class="icon">📢</div>
+          <h2 class="h6 fw-bold">Rumor social</h2>
+          <p class="mb-0 small">Un pequeño cambio en la percepción puede alterar la demanda.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="guide-card guide-2">
+          <div class="icon">🛒</div>
+          <h2 class="h6 fw-bold">Pánico de compra</h2>
+          <p class="mb-0 small">Las familias compran más de lo normal por miedo al desabastecimiento.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="guide-card guide-3">
+          <div class="icon">🚚</div>
+          <h2 class="h6 fw-bold">Rutas afectadas</h2>
+          <p class="mb-0 small">Bloqueos o saturación reducen la capacidad de abastecimiento.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="guide-card guide-4">
+          <div class="icon">⚠️</div>
+          <h2 class="h6 fw-bold">Sistema sensible</h2>
+          <p class="mb-0 small">Si está mal condicionado, un cambio pequeño puede causar gran impacto.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel p-4 mb-4">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <h2 class="h4 fw-bold">Guía visual del modelo</h2>
+
+        <p class="small-muted">
+          El modelo compara una distribución normal contra una distribución alterada por rumor.
+          Si la demanda sube y las rutas bajan, algunas zonas pueden quedar más vulnerables.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 small">
+          <span><span class="legend-dot dot-normal"></span>Red normal</span>
+          <span><span class="legend-dot dot-rumor"></span>Rumor</span>
+          <span><span class="legend-dot dot-panic"></span>Pánico de compra</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="mapa-visual">
+          <svg viewBox="0 0 650 270" width="100%" height="270" role="img" aria-label="Red de distribución afectada por rumor">
+            <defs>
+              <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#2563eb"></path>
+              </marker>
+
+              <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#f59e0b"></path>
+              </marker>
+
+              <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#ef4444"></path>
+              </marker>
+            </defs>
+
+            <rect x="45" y="95" width="135" height="80" rx="18" fill="#2563eb"></rect>
+            <text x="112" y="128" text-anchor="middle" fill="white" font-size="16" font-weight="800">Centro</text>
+            <text x="112" y="152" text-anchor="middle" fill="white" font-size="13">de distribución</text>
+
+            <line x1="185" y1="115" x2="420" y2="55" stroke="#2563eb" stroke-width="5" marker-end="url(#arrowBlue)"></line>
+            <line x1="185" y1="135" x2="420" y2="135" stroke="#f59e0b" stroke-width="5" stroke-dasharray="9 7" marker-end="url(#arrowOrange)"></line>
+            <line x1="185" y1="155" x2="420" y2="215" stroke="#ef4444" stroke-width="5" stroke-dasharray="5 6" marker-end="url(#arrowRed)"></line>
+
+            <rect x="430" y="25" width="160" height="60" rx="16" fill="#22c55e"></rect>
+            <text x="510" y="61" text-anchor="middle" fill="white" font-size="15" font-weight="800">Mercado Norte</text>
+
+            <rect x="430" y="105" width="160" height="60" rx="16" fill="#f59e0b"></rect>
+            <text x="510" y="141" text-anchor="middle" fill="white" font-size="15" font-weight="800">Mercado Centro</text>
+
+            <rect x="430" y="185" width="160" height="60" rx="16" fill="#ef4444"></rect>
+            <text x="510" y="221" text-anchor="middle" fill="white" font-size="15" font-weight="800">Mercado Sur</text>
+
+            <circle cx="305" cy="135" r="32" fill="#ffffff" stroke="#93c5fd" stroke-width="4"></circle>
+            <text x="305" y="130" text-anchor="middle" fill="#1d4ed8" font-size="14" font-weight="800">A·x=b</text>
+            <text x="305" y="149" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="700">sensible</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="alert alert-guide shadow-sm mb-4">
+    <h2 class="h5 fw-bold">Guía rápida para usar la simulación</h2>
+
+    <div class="row g-3 mt-1">
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">1</div>
+          <h3 class="h6 fw-bold">Carga ejemplo</h3>
+          <p class="small mb-0">Usa una matriz sensible o edita la red manualmente.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">2</div>
+          <h3 class="h6 fw-bold">Elige rumor</h3>
+          <p class="small mb-0">Bajo, medio, alto o pánico de compra.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">3</div>
+          <h3 class="h6 fw-bold">Analiza</h3>
+          <p class="small mb-0">Compara distribución base contra distribución con rumor.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">4</div>
+          <h3 class="h6 fw-bold">Interpreta</h3>
+          <p class="small mb-0">El sistema responde las preguntas del enunciado.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <section class="col-lg-5">
+      <div class="panel p-4">
+
+        <h2 class="h4 fw-bold">🧮 Escenario y red de distribución</h2>
+
+        <p class="small-muted">
+          El modelo usa un sistema lineal:
+        </p>
+
+        <div class="formula-box mb-3">
+          A · x = b
+        </div>
+
+        <div class="mini-help mb-3">
+          <strong>Idea:</strong> si el sistema está mal condicionado, una pequeña variación en la demanda puede cambiar mucho la solución.
+        </div>
+
+        <div class="mb-3">
+          <label for="solver" class="form-label fw-semibold">Método para resolver el sistema</label>
+          <select id="solver" class="form-select">
+            <option value="lu">LU con pivoteo parcial</option>
+            <option value="jacobi">Jacobi</option>
+            <option value="gauss">Gauss-Seidel</option>
+            <option value="sor">SOR</option>
+            <option value="cg">Gradiente Conjugado</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="scenario" class="form-label fw-semibold">Nivel de rumor</label>
+          <select id="scenario" class="form-select">
+            <option value="bajo">Rumor bajo</option>
+            <option value="medio" selected>Rumor medio</option>
+            <option value="alto">Rumor alto</option>
+            <option value="panico">Pánico de compra</option>
+          </select>
+        </div>
+
+        <div class="row g-3 align-items-end">
+          <div class="col-sm-6">
+            <label for="size" class="form-label fw-semibold">Tamaño n</label>
+            <select id="size" class="form-select">
+              <option>2</option>
+              <option selected>3</option>
+              <option>4</option>
+              <option>5</option>
+            </select>
+          </div>
+
+          <div class="col-sm-6">
+            <button id="loadExample" class="btn btn-outline-primary w-100" type="button">
+              Cargar ejemplo sensible
+            </button>
+          </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-sm-4">
+            <label for="demandRise" class="form-label fw-semibold">Aumento demanda %</label>
+            <input id="demandRise" type="number" class="form-control" value="12" step="0.5">
+          </div>
+
+          <div class="col-sm-4">
+            <label for="routeLoss" class="form-label fw-semibold">Reducción rutas %</label>
+            <input id="routeLoss" type="number" class="form-control" value="6" step="0.5">
+          </div>
+
+          <div class="col-sm-4">
+            <label for="tinyPert" class="form-label fw-semibold">Perturbación b %</label>
+            <input id="tinyPert" type="number" class="form-control" value="5" step="0.1" min="0">
+          </div>
+        </div>
+
+        <div id="iterControls" class="row g-3 mt-1 d-none">
+          <div class="col-sm-6">
+            <label for="tol" class="form-label fw-semibold">Tolerancia</label>
+            <input id="tol" type="number" class="form-control" value="0.0001" step="0.00001" min="0.000000000001">
+          </div>
+
+          <div class="col-sm-6">
+            <label for="maxIter" class="form-label fw-semibold">Máximo iteraciones</label>
+            <input id="maxIter" type="number" class="form-control" value="120" min="1">
+          </div>
+        </div>
+
+        <div id="omegaBox" class="mt-3 d-none">
+          <label for="omega" class="form-label fw-semibold">Omega SOR</label>
+          <input id="omega" type="number" class="form-control" value="1.1" min="0.1" max="1.99" step="0.05">
+        </div>
+
+        <hr>
+
+        <h2 class="h5 fw-bold">📋 Matriz del sistema</h2>
+
+        <p class="small-muted">
+          La matriz representa relaciones de abastecimiento, rutas y sensibilidad de la red.
+        </p>
+
+        <div class="matrix-wrapper mt-4">
+          <div id="matrixGrid"></div>
+        </div>
+
+        <button id="analyzeBtn" class="btn btn-crisis w-100 mt-3" type="button">
+          Analizar impacto del rumor
+        </button>
+
+        <div id="message" class="mt-3"></div>
+
+      </div>
+    </section>
+
+    <section class="col-lg-7">
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">✅ Resultado e interpretación</h2>
+        <div id="result" class="result-box">
+          Ejecuta el análisis para comparar el reparto base contra el escenario con rumor.
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">❓ Preguntas que responde la simulación</h2>
+
+        <p class="small-muted">
+          Esta sección responde directamente las preguntas del escenario F.
+        </p>
+
+        <div class="accordion" id="questionsAccordion">
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#q1">
+                ¿Qué pasa si la demanda aumenta solo un 5%?
+              </button>
+            </h2>
+            <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerDemand5">
+                Ejecuta el análisis para ver la sensibilidad ante una perturbación pequeña.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">
+                ¿La solución cambia poco o demasiado?
+              </button>
+            </h2>
+            <div id="q2" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerChange">
+                Se comparará la solución base contra la solución con rumor.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">
+                ¿El sistema es estable o mal condicionado?
+              </button>
+            </h2>
+            <div id="q3" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerConditioning">
+                Se calculará un indicador aproximado de condición.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">
+                ¿Cómo afecta el rumor al abastecimiento?
+              </button>
+            </h2>
+            <div id="q4" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerRumorImpact">
+                Se explicará el efecto del rumor, la demanda y la reducción de rutas.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q5">
+                ¿Qué zona o mercado se vuelve más vulnerable?
+              </button>
+            </h2>
+            <div id="q5" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerVulnerable">
+                Se identificará la zona con mayor variación.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">📊 Comparación por zona</h2>
+        <p class="small-muted">
+          Compara la distribución normal con la distribución alterada por rumor.
+        </p>
+        <div class="chart-box">
+          <canvas id="rumorChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">📋 Tabla base vs rumor</h2>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped table-bordered align-middle" id="compareTable"></table>
+        </div>
+      </div>
+
+      <div id="iterPanel" class="panel p-4 mb-4 d-none">
+        <h2 class="h4 fw-bold">📌 Iteraciones del método seleccionado</h2>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped table-bordered align-middle" id="iterTable"></table>
+        </div>
+      </div>
+
+      <div id="errorPanel" class="panel p-4 mb-4 d-none">
+        <h2 class="h4 fw-bold">📉 Convergencia del error</h2>
+        <div class="chart-box">
+          <canvas id="errorChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel p-4">
+        <h2 class="h4 fw-bold">⚙️ Algoritmo utilizado</h2>
+        <div id="algorithmText">
+          Ejecuta el análisis para ver la explicación del método.
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+</main>
+
+<footer class="footer-modern py-4 text-center">
+  <div class="container">
+    <strong>CrisisNum</strong> — Explorador interactivo de métodos numéricos
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/rumores.js"></script>
+
+</body>
+</html>

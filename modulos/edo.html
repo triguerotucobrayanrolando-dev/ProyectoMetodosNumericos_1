@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Módulo 5 — Umbrales críticos de abastecimiento</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --azul: #16324f;
+      --azul-oscuro: #0f2338;
+      --celeste: #0ea5e9;
+      --verde: #22c55e;
+      --naranja: #f59e0b;
+      --rojo: #ef4444;
+      --morado: #8b5cf6;
+      --fondo: #eef4ff;
+      --texto: #1f2937;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(14, 165, 233, 0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.18), transparent 28%),
+        var(--fondo);
+      color: var(--texto);
+    }
+
+    .bg-crisis {
+      background: linear-gradient(90deg, var(--azul-oscuro), var(--azul), #1d4ed8);
+    }
+
+    .module-header {
+      background: linear-gradient(135deg, #ffffff, #e0f2fe);
+      border-bottom: 1px solid #dbeafe;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #16324f, #1d4ed8);
+      color: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      right: -70px;
+      top: -70px;
+    }
+
+    .hero-card h1,
+    .hero-card p {
+      position: relative;
+      z-index: 2;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 20px;
+      border: 1px solid #dbeafe;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn-crisis {
+      background: linear-gradient(90deg, var(--azul), #2563eb);
+      color: white;
+      font-weight: 700;
+      border: none;
+    }
+
+    .btn-crisis:hover {
+      background: linear-gradient(90deg, var(--azul-oscuro), #1d4ed8);
+      color: white;
+    }
+
+    .result-box {
+      background: #f8fafc;
+      border: 2px dashed #93c5fd;
+      border-radius: 16px;
+      padding: 18px;
+      min-height: 90px;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 340px;
+    }
+
+    .footer-modern {
+      background: #0f172a;
+      color: #e5e7eb;
+      margin-top: 40px;
+    }
+
+    .small-muted {
+      color: #64748b;
+      font-size: 0.92rem;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, #eff6ff, #ffffff);
+      border: 2px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+
+    .guide-card {
+      border-radius: 18px;
+      padding: 18px;
+      height: 100%;
+      color: white;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+    }
+
+    .guide-card .icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+      background: rgba(255, 255, 255, 0.22);
+      margin-bottom: 12px;
+    }
+
+    .guide-1 {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    }
+
+    .guide-2 {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+    }
+
+    .guide-3 {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+    }
+
+    .guide-4 {
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+    }
+
+    .step-box {
+      background: white;
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid #dbeafe;
+      height: 100%;
+    }
+
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 800;
+      background: #2563eb;
+      margin-bottom: 10px;
+    }
+
+    .mapa-visual {
+      background: linear-gradient(135deg, #ffffff, #f0f9ff);
+      border-radius: 20px;
+      border: 1px solid #bfdbfe;
+      padding: 18px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .dot-function {
+      background: #2563eb;
+    }
+
+    .dot-root {
+      background: #f59e0b;
+    }
+
+    .dot-risk {
+      background: #ef4444;
+    }
+
+    .accordion-button {
+      font-weight: 700;
+    }
+
+    .accordion-button:not(.collapsed) {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .alert-guide {
+      background: linear-gradient(135deg, #fff7ed, #fffbeb);
+      border: 1px solid #fed7aa;
+      border-left: 6px solid var(--naranja);
+      border-radius: 18px;
+    }
+
+    .mini-help {
+      background: #f1f5f9;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.92rem;
+    }
+
+    .metric-card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #dbeafe;
+      padding: 14px;
+      height: 100%;
+    }
+
+    .badge-soft-blue {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .badge-soft-orange {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .badge-soft-red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-soft-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-crisis sticky-top shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="../index.html">CrisisNum</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="sistemas.html">Sistemas</a></li>
+        <li class="nav-item"><a class="nav-link" href="raices.html">Raíces</a></li>
+        <li class="nav-item"><a class="nav-link" href="interpolacion.html">Interpolación</a></li>
+        <li class="nav-item"><a class="nav-link" href="integracion.html">Integración</a></li>
+        <li class="nav-item"><a class="nav-link active" href="edo.html">EDO</a></li>
+        <li class="nav-item"><a class="nav-link" href="rumores.html">Rumores</a></li>
+        <li class="nav-item"><a class="nav-link" href="difusion.html">Difusión social</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<header class="module-header py-4">
+  <div class="container">
+    <a href="../index.html" class="small text-decoration-none">← Volver al inicio</a>
+
+    <div class="hero-card mt-3">
+      <h1 class="fw-bold">Módulo 5 — Umbrales críticos de abastecimiento</h1>
+      <p class="lead mb-0">
+        Formula funciones no lineales para encontrar puntos críticos: cuándo el costo supera al ingreso,
+        cuándo la reposición iguala al consumo y cuándo una opinión social se vuelve masiva.
+      </p>
+    </div>
+  </div>
+</header>
+
+<main class="container my-4">
+
+  <section class="mb-4">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <div class="guide-card guide-1">
+          <div class="icon">💰</div>
+          <h2 class="h6 fw-bold">Costo crítico</h2>
+          <p class="mb-0 small">
+            Encuentra cuándo el gasto supera el ingreso familiar.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="guide-card guide-2">
+          <div class="icon">⛽</div>
+          <h2 class="h6 fw-bold">Reposición crítica</h2>
+          <p class="mb-0 small">
+            Halla la tasa donde llegada y consumo se equilibran.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="guide-card guide-3">
+          <div class="icon">📢</div>
+          <h2 class="h6 fw-bold">Opinión social</h2>
+          <p class="mb-0 small">
+            Determina el umbral donde el rumor se masifica.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="guide-card guide-4">
+          <div class="icon">📍</div>
+          <h2 class="h6 fw-bold">Raíz crítica</h2>
+          <p class="mb-0 small">
+            La raíz representa el punto de cambio del sistema.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel p-4 mb-4">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <h2 class="h4 fw-bold">Guía visual del modelo</h2>
+
+        <p class="small-muted">
+          La función representa una diferencia entre dos fuerzas: costo e ingreso, consumo y reposición,
+          o rumor y estabilidad social. La raíz indica el umbral crítico.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 small">
+          <span><span class="legend-dot dot-function"></span>Función no lineal</span>
+          <span><span class="legend-dot dot-root"></span>Raíz o umbral</span>
+          <span><span class="legend-dot dot-risk"></span>Zona crítica</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="mapa-visual">
+          <svg viewBox="0 0 650 270" width="100%" height="270" role="img" aria-label="Raíz de una función crítica">
+            <line x1="70" y1="135" x2="590" y2="135" stroke="#94a3b8" stroke-width="3"></line>
+            <line x1="90" y1="35" x2="90" y2="225" stroke="#94a3b8" stroke-width="3"></line>
+
+            <text x="340" y="255" text-anchor="middle" fill="#334155" font-size="15" font-weight="700">Variable crítica x</text>
+            <text x="28" y="130" text-anchor="middle" fill="#334155" font-size="15" font-weight="700" transform="rotate(-90 28 130)">f(x)</text>
+
+            <path d="M95 205 C160 180, 215 175, 270 140 C340 95, 420 70, 570 45"
+                  fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round"></path>
+
+            <line x1="270" y1="135" x2="270" y2="220" stroke="#f59e0b" stroke-width="4" stroke-dasharray="8 6"></line>
+            <circle cx="270" cy="135" r="11" fill="#f59e0b"></circle>
+
+            <rect x="195" y="85" width="155" height="34" rx="12" fill="#f59e0b"></rect>
+            <text x="272" y="108" text-anchor="middle" fill="white" font-size="15" font-weight="800">Umbral crítico</text>
+
+            <path d="M270 135 C340 95, 420 70, 570 45 L570 135 Z"
+                  fill="rgba(239,68,68,0.18)" stroke="none"></path>
+
+            <text x="480" y="115" text-anchor="middle" fill="#991b1b" font-size="15" font-weight="800">Zona crítica</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="alert alert-guide shadow-sm mb-4">
+    <h2 class="h5 fw-bold">Guía rápida para usar la simulación</h2>
+
+    <div class="row g-3 mt-1">
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">1</div>
+          <h3 class="h6 fw-bold">Elige modelo</h3>
+          <p class="small mb-0">Costo, reposición, opinión social o función personalizada.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">2</div>
+          <h3 class="h6 fw-bold">Elige método</h3>
+          <p class="small mb-0">Bisección, Newton-Raphson, Secante o comparación.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">3</div>
+          <h3 class="h6 fw-bold">Calcula raíz</h3>
+          <p class="small mb-0">La raíz representa el punto donde cambia el sistema.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">4</div>
+          <h3 class="h6 fw-bold">Interpreta</h3>
+          <p class="small mb-0">Compara velocidad, robustez y sensibilidad inicial.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <section class="col-lg-5">
+      <div class="panel p-4">
+
+        <h2 class="h4 fw-bold">🧮 Función no lineal</h2>
+
+        <p class="small-muted">
+          Se busca una raíz de la forma:
+        </p>
+
+        <div class="formula-box mb-3">
+          f(x) = 0
+        </div>
+
+        <div class="mini-help mb-3">
+          <strong>Consejo:</strong> usa primero la comparación de métodos. Luego cambia el punto inicial o el intervalo para observar sensibilidad.
+        </div>
+
+        <div class="mb-3">
+          <label for="thresholdType" class="form-label fw-semibold">Tipo de umbral crítico</label>
+          <select id="thresholdType" class="form-select">
+            <option value="costo" selected>Costo acumulado supera ingreso familiar</option>
+            <option value="reposicion">Reposición crítica iguala consumo</option>
+            <option value="opinion">Opinión social cambia a masificación</option>
+            <option value="custom">Función personalizada</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="method" class="form-label fw-semibold">Método para resolver</label>
+          <select id="method" class="form-select">
+            <option value="compare" selected>Comparar Bisección, Newton y Secante</option>
+            <option value="bisection">Bisección</option>
+            <option value="newton">Newton-Raphson</option>
+            <option value="secant">Secante</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="func" class="form-label fw-semibold">f(x)</label>
+          <input id="func" class="form-control" value="20*x + 0.45*x^2 - 900">
+          <div class="form-text">
+            Usa x como variable. Puedes usar +, -, *, / y ^.
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label for="a" class="form-label fw-semibold">Intervalo a</label>
+            <input id="a" type="number" class="form-control" value="0" step="any">
+          </div>
+
+          <div class="col-sm-6">
+            <label for="b" class="form-label fw-semibold">Intervalo b</label>
+            <input id="b" type="number" class="form-control" value="30" step="any">
+          </div>
+
+          <div class="col-sm-6">
+            <label for="x0" class="form-label fw-semibold">Valor inicial x₀</label>
+            <input id="x0" type="number" class="form-control" value="15" step="any">
+          </div>
+
+          <div class="col-sm-6">
+            <label for="x1" class="form-label fw-semibold">Valor inicial x₁</label>
+            <input id="x1" type="number" class="form-control" value="25" step="any">
+          </div>
+
+          <div class="col-sm-6">
+            <label for="tol" class="form-label fw-semibold">Tolerancia</label>
+            <input id="tol" type="number" class="form-control" value="0.0001" min="0.000000000001" step="0.00001">
+          </div>
+
+          <div class="col-sm-6">
+            <label for="maxIter" class="form-label fw-semibold">Máx. iteraciones</label>
+            <input id="maxIter" type="number" class="form-control" value="60" min="1">
+          </div>
+        </div>
+
+        <button id="loadExample" class="btn btn-outline-primary w-100 mt-3" type="button">
+          Cargar ejemplo
+        </button>
+
+        <button id="solveBtn" class="btn btn-crisis w-100 mt-2" type="button">
+          Calcular umbral crítico
+        </button>
+
+        <div id="message" class="mt-3"></div>
+
+      </div>
+    </section>
+
+    <section class="col-lg-7">
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">✅ Resultado e interpretación</h2>
+
+        <div id="result" class="result-box">
+          Ejecuta el cálculo para encontrar el umbral crítico.
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">❓ Preguntas que responde la simulación</h2>
+
+        <p class="small-muted">
+          Esta sección interpreta la raíz, la velocidad de convergencia y la sensibilidad a condiciones iniciales.
+        </p>
+
+        <div class="accordion" id="questionsAccordion">
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#q1">
+                ¿Qué representa el umbral crítico encontrado?
+              </button>
+            </h2>
+            <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerMeaning">
+                Ejecuta el cálculo para ver la interpretación del umbral.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">
+                ¿Qué método converge más rápido?
+              </button>
+            </h2>
+            <div id="q2" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerSpeed">
+                Se compararán Bisección, Newton-Raphson y Secante.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">
+                ¿Qué método es más robusto?
+              </button>
+            </h2>
+            <div id="q3" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerRobustness">
+                Se analizará cuál método es más seguro ante datos iniciales difíciles.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">
+                ¿La solución es sensible a la condición inicial?
+              </button>
+            </h2>
+            <div id="q4" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerSensitivity">
+                Se compararán los resultados obtenidos desde diferentes puntos iniciales.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q5">
+                ¿Cuál es el orden de convergencia estimado?
+              </button>
+            </h2>
+            <div id="q5" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerOrder">
+                Se estimará usando los errores de las iteraciones.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">📊 Gráfico de la función con raíz señalada</h2>
+
+        <p class="small-muted">
+          La curva muestra f(x). El cruce con el eje horizontal indica el umbral crítico.
+        </p>
+
+        <div class="chart-box">
+          <canvas id="thresholdChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">📋 Comparación de métodos</h2>
+
+        <div class="table-responsive">
+          <table class="table table-sm table-striped table-bordered align-middle" id="compareTable"></table>
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">📌 Tabla de iteraciones</h2>
+
+        <div class="table-responsive">
+          <table class="table table-sm table-striped table-bordered align-middle" id="iterTable"></table>
+        </div>
+      </div>
+
+      <div class="panel p-4">
+        <h2 class="h4 fw-bold">⚙️ Algoritmo utilizado</h2>
+        <div id="algorithmText">
+          Ejecuta el cálculo para ver la explicación del método.
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+</main>
+
+<footer class="footer-modern py-4 text-center">
+  <div class="container">
+    <strong>CrisisNum</strong> — Explorador interactivo de métodos numéricos
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/edo.js"></script>
+
+</body>
+</html>

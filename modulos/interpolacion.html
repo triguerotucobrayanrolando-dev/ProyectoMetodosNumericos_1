@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Módulo 3 — Desabastecimiento y curva de precios</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --azul: #16324f;
+      --azul-oscuro: #0f2338;
+      --celeste: #0ea5e9;
+      --verde: #22c55e;
+      --naranja: #f59e0b;
+      --rojo: #ef4444;
+      --morado: #8b5cf6;
+      --fondo: #eef4ff;
+      --texto: #1f2937;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(14, 165, 233, 0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.18), transparent 28%),
+        var(--fondo);
+      color: var(--texto);
+    }
+
+    .bg-crisis {
+      background: linear-gradient(90deg, var(--azul-oscuro), var(--azul), #1d4ed8);
+    }
+
+    .module-header {
+      background: linear-gradient(135deg, #ffffff, #e0f2fe);
+      border-bottom: 1px solid #dbeafe;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #16324f, #1d4ed8);
+      color: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      right: -70px;
+      top: -70px;
+    }
+
+    .hero-card h1,
+    .hero-card p {
+      position: relative;
+      z-index: 2;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 20px;
+      border: 1px solid #dbeafe;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn-crisis {
+      background: linear-gradient(90deg, var(--azul), #2563eb);
+      color: white;
+      font-weight: 700;
+      border: none;
+    }
+
+    .btn-crisis:hover {
+      background: linear-gradient(90deg, var(--azul-oscuro), #1d4ed8);
+      color: white;
+    }
+
+    .result-box {
+      background: #f8fafc;
+      border: 2px dashed #93c5fd;
+      border-radius: 16px;
+      padding: 18px;
+      min-height: 90px;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 340px;
+    }
+
+    .footer-modern {
+      background: #0f172a;
+      color: #e5e7eb;
+      margin-top: 40px;
+    }
+
+    .small-muted {
+      color: #64748b;
+      font-size: 0.92rem;
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, #eff6ff, #ffffff);
+      border: 2px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+
+    .guide-card {
+      border-radius: 18px;
+      padding: 18px;
+      height: 100%;
+      color: white;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+    }
+
+    .guide-card .icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+      background: rgba(255, 255, 255, 0.22);
+      margin-bottom: 12px;
+    }
+
+    .guide-1 {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    }
+
+    .guide-2 {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+    }
+
+    .guide-3 {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+    }
+
+    .guide-4 {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    }
+
+    .step-box {
+      background: white;
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid #dbeafe;
+      height: 100%;
+    }
+
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 800;
+      background: #2563eb;
+      margin-bottom: 10px;
+    }
+
+    .mapa-visual {
+      background: linear-gradient(135deg, #ffffff, #f0f9ff);
+      border-radius: 20px;
+      border: 1px solid #bfdbfe;
+      padding: 18px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .dot-data {
+      background: #2563eb;
+    }
+
+    .dot-curve {
+      background: #22c55e;
+    }
+
+    .dot-missing {
+      background: #f59e0b;
+    }
+
+    .accordion-button {
+      font-weight: 700;
+    }
+
+    .accordion-button:not(.collapsed) {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .alert-guide {
+      background: linear-gradient(135deg, #fff7ed, #fffbeb);
+      border: 1px solid #fed7aa;
+      border-left: 6px solid var(--naranja);
+      border-radius: 18px;
+    }
+
+    .mini-help {
+      background: #f1f5f9;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.92rem;
+    }
+
+    .metric-card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #dbeafe;
+      padding: 14px;
+      height: 100%;
+    }
+
+    .badge-soft-blue {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .badge-soft-orange {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .badge-soft-red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-soft-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    #pointsTable input {
+      min-width: 90px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-crisis sticky-top shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="../index.html">CrisisNum</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="sistemas.html">Sistemas</a></li>
+        <li class="nav-item"><a class="nav-link" href="raices.html">Raíces</a></li>
+        <li class="nav-item"><a class="nav-link active" href="interpolacion.html">Interpolación</a></li>
+        <li class="nav-item"><a class="nav-link" href="integracion.html">Integración</a></li>
+        <li class="nav-item"><a class="nav-link" href="edo.html">EDO</a></li>
+        <li class="nav-item"><a class="nav-link" href="rumores.html">Rumores</a></li>
+        <li class="nav-item"><a class="nav-link" href="difusion.html">Difusión social</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<header class="module-header py-4">
+  <div class="container">
+    <a href="../index.html" class="small text-decoration-none">← Volver al inicio</a>
+
+    <div class="hero-card mt-3">
+      <h1 class="fw-bold">Módulo 3 — Desabastecimiento y curva continua de precios</h1>
+      <p class="lead mb-0">
+        Analiza cómo varían los precios de productos básicos cuando existen datos dispersos.
+        La simulación estima precios faltantes usando Lagrange, Newton y Splines Cúbicos.
+      </p>
+    </div>
+  </div>
+</header>
+
+<main class="container my-4">
+
+  <section class="mb-4">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <div class="guide-card guide-1">
+          <div class="icon">🥔</div>
+          <h2 class="h6 fw-bold">Producto</h2>
+          <p class="mb-0 small">Selecciona un alimento básico.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="guide-card guide-2">
+          <div class="icon">📌</div>
+          <h2 class="h6 fw-bold">Datos</h2>
+          <p class="mb-0 small">Usa precios conocidos en algunos días.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="guide-card guide-3">
+          <div class="icon">📈</div>
+          <h2 class="h6 fw-bold">Curva</h2>
+          <p class="mb-0 small">Reconstruye la evolución del precio.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="guide-card guide-4">
+          <div class="icon">🔎</div>
+          <h2 class="h6 fw-bold">Estimación</h2>
+          <p class="mb-0 small">Calcula precios en días sin dato.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel p-4 mb-4">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <h2 class="h4 fw-bold">Guía visual del modelo</h2>
+        <p class="small-muted">
+          Los puntos son precios conocidos. La interpolación construye una curva para estimar precios faltantes.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 small">
+          <span><span class="legend-dot dot-data"></span>Datos conocidos</span>
+          <span><span class="legend-dot dot-curve"></span>Curva interpolada</span>
+          <span><span class="legend-dot dot-missing"></span>Día estimado</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="mapa-visual">
+          <svg viewBox="0 0 650 270" width="100%" height="270" role="img" aria-label="Curva visual de precios">
+            <line x1="70" y1="220" x2="590" y2="220" stroke="#94a3b8" stroke-width="3"></line>
+            <line x1="70" y1="35" x2="70" y2="220" stroke="#94a3b8" stroke-width="3"></line>
+
+            <text x="330" y="255" text-anchor="middle" fill="#334155" font-size="15" font-weight="700">Día del mes</text>
+            <text x="25" y="130" text-anchor="middle" fill="#334155" font-size="15" font-weight="700" transform="rotate(-90 25 130)">Precio Bs</text>
+
+            <path d="M95 195 C150 175, 190 170, 245 145 C300 120, 355 115, 410 90 C470 65, 525 75, 570 45"
+                  fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round"></path>
+
+            <circle cx="95" cy="195" r="9" fill="#2563eb"></circle>
+            <circle cx="185" cy="165" r="9" fill="#2563eb"></circle>
+            <circle cx="275" cy="132" r="9" fill="#2563eb"></circle>
+            <circle cx="370" cy="105" r="9" fill="#2563eb"></circle>
+            <circle cx="570" cy="45" r="9" fill="#2563eb"></circle>
+
+            <line x1="325" y1="220" x2="325" y2="112" stroke="#f59e0b" stroke-width="4" stroke-dasharray="8 6"></line>
+            <circle cx="325" cy="112" r="11" fill="#f59e0b"></circle>
+
+            <rect x="210" y="18" width="235" height="34" rx="12" fill="#1d4ed8"></rect>
+            <text x="327" y="41" text-anchor="middle" fill="white" font-size="15" font-weight="800">Precio faltante estimado</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="alert alert-guide shadow-sm mb-4">
+    <h2 class="h5 fw-bold">Guía rápida para usar la simulación</h2>
+
+    <div class="row g-3 mt-1">
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">1</div>
+          <h3 class="h6 fw-bold">Elige producto</h3>
+          <p class="small mb-0">Papa, arroz, aceite o azúcar.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">2</div>
+          <h3 class="h6 fw-bold">Revisa datos</h3>
+          <p class="small mb-0">Son precios conocidos en ciertos días.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">3</div>
+          <h3 class="h6 fw-bold">Estima un día</h3>
+          <p class="small mb-0">Ingresa un día sin dato.</p>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="step-box">
+          <div class="step-number">4</div>
+          <h3 class="h6 fw-bold">Interpreta</h3>
+          <p class="small mb-0">El sistema responde las preguntas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <section class="col-lg-5">
+      <div class="panel p-4">
+
+        <h2 class="h4 fw-bold">🧮 Datos de precios</h2>
+
+        <p class="small-muted">
+          Este módulo usa interpolación para estimar precios faltantes entre datos conocidos.
+        </p>
+
+        <div class="formula-box mb-3">
+          Precio estimado = curva interpolada
+        </div>
+
+        <div class="mini-help mb-3">
+          <strong>Consejo:</strong> usa los datos sugeridos, estima el día 12 o 18,
+          y compara Lagrange, Newton y Spline.
+        </div>
+
+        <div class="mb-3">
+          <label for="productSelect" class="form-label fw-semibold">Producto analizado</label>
+          <select id="productSelect" class="form-select">
+            <option value="papa" selected>Papa</option>
+            <option value="arroz">Arroz</option>
+            <option value="aceite">Aceite</option>
+            <option value="azucar">Azúcar</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="method" class="form-label fw-semibold">Método de interpolación</label>
+          <select id="method" class="form-select">
+            <option value="lagrange">Polinomio de Lagrange</option>
+            <option value="newton">Diferencias divididas de Newton</option>
+            <option value="spline">Splines Cúbicos Naturales</option>
+          </select>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-sm align-middle" id="pointsTable">
+            <thead class="table-light">
+              <tr>
+                <th>Día</th>
+                <th>Precio Bs</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap mb-3">
+          <button id="addPoint" class="btn btn-outline-primary btn-sm" type="button">Agregar punto</button>
+          <button id="resetPoints" class="btn btn-outline-secondary btn-sm" type="button">Restablecer datos</button>
+        </div>
+
+        <div class="row g-3 align-items-end">
+          <div class="col-sm-7">
+            <label for="queryX" class="form-label fw-semibold">Día a estimar</label>
+            <input id="queryX" type="number" class="form-control" value="12" step="0.1">
+          </div>
+
+          <div class="col-sm-5">
+            <button id="estimateBtn" class="btn btn-crisis w-100" type="button">Estimar precio</button>
+          </div>
+        </div>
+
+        <div id="message" class="mt-3"></div>
+
+      </div>
+    </section>
+
+    <section class="col-lg-7">
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">✅ Estimación e interpretación</h2>
+        <div id="result" class="result-box">
+          Consulta un día para estimar el precio interpolado.
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">❓ Preguntas que responde la simulación</h2>
+
+        <p class="small-muted">
+          Esta sección responde directamente las preguntas del escenario C.
+        </p>
+
+        <div class="accordion" id="questionsAccordion">
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#q1">
+                ¿Cuál sería el precio aproximado en un día sin dato?
+              </button>
+            </h2>
+            <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerEstimate">
+                Ejecuta la estimación para ver el precio aproximado.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">
+                ¿Cómo se comporta la curva de precios durante el mes?
+              </button>
+            </h2>
+            <div id="q2" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerBehavior">
+                Se analizará la tendencia de los precios.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">
+                ¿Qué producto tuvo mayor incremento?
+              </button>
+            </h2>
+            <div id="q3" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerHighest">
+                Se compararán los productos sugeridos.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">
+                ¿Qué tan confiable es la interpolación?
+              </button>
+            </h2>
+            <div id="q4" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerReliability">
+                La confiabilidad depende de la cantidad y separación de datos.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q5">
+                ¿Qué pasa si los datos son muy dispersos?
+              </button>
+            </h2>
+            <div id="q5" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+              <div class="accordion-body" id="answerDispersion">
+                Se analizará la separación entre días conocidos.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">📊 Curva interpolada</h2>
+        <p class="small-muted">
+          Los puntos son datos conocidos. La línea representa la curva calculada.
+        </p>
+        <div class="chart-box">
+          <canvas id="interpChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="h4 fw-bold">📋 Coeficientes calculados</h2>
+        <p class="small-muted">
+          Aquí se muestran valores internos usados por el método seleccionado.
+        </p>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped table-bordered align-middle" id="coefTable"></table>
+        </div>
+      </div>
+
+      <div class="panel p-4">
+        <h2 class="h4 fw-bold">⚙️ Algoritmo utilizado</h2>
+        <div id="algorithmText">
+          Selecciona un método y estima un precio para ver la explicación.
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+</main>
+
+<footer class="footer-modern py-4 text-center">
+  <div class="container">
+    <strong>CrisisNum</strong> — Explorador interactivo de métodos numéricos
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/interpolacion.js"></script>
+
+</body>
+</html>
